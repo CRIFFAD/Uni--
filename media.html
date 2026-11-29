@@ -34,7 +34,7 @@
 </nav>
 
 <nav class="bottom-tabbar">
-  <a href="index.html" class="tab-item active"><span class="tab-icon">🏠</span><span class="tab-label">Home</span></a>
+  <a href="index.html" class="tab-item"><span class="tab-icon">🏠</span><span class="tab-label">Home</span></a>
   <a href="news.html" class="tab-item"><span class="tab-icon">📰</span><span class="tab-label">News</span></a>
   <a href="events.html" class="tab-item"><span class="tab-icon">📅</span><span class="tab-label">Events</span></a>
   <a href="media.html" class="tab-item"><span class="tab-icon">📸</span><span class="tab-label">Media</span></a>
@@ -91,7 +91,29 @@
         <span class="media-caption">${p.title}</span>
       </a>`).join('');
   });
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const currentPage =
+        window.location.pathname.split("/").pop() || "index.html";
+
+    const allNavLinks = document.querySelectorAll(
+        ".topnav .navlinks a, .bottom-tabbar .tab-item"
+    );
+
+    allNavLinks.forEach(link => {
+        const linkPage = link.getAttribute("href")
+            .split("/")
+            .pop()
+            .split("?")[0]
+            .split("#")[0];
+
+        link.classList.toggle("active", linkPage === currentPage);
+    });
+});
 </script>
+<script src="js/theme.js"></script>
 <script src="js/pwa.js"></script>
 </body>
 </html>
+
+

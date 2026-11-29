@@ -1,9 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Your profile</title>
+<title>Your profile | Uni𝕏</title>
+
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0F3D26">
@@ -12,13 +14,20 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Uni𝕏">
+
 <link rel="stylesheet" href="css/style.css">
 </head>
+
 <body>
 
+<!-- TOP NAVIGATION -->
 <nav class="topnav">
   <div class="wrap">
-    <a href="index.html" class="brand"><img src="assets/logo.svg" alt="Uni𝕏 logo">Uni𝕏<span class="dot"></span></a>
+    <a href="index.html" class="brand">
+      <img src="assets/logo.svg" alt="Uni𝕏 logo">
+      Uni𝕏<span class="dot"></span>
+    </a>
+
     <div class="nav-right">
       <div class="navlinks">
         <a href="index.html">Home</a>
@@ -27,147 +36,309 @@
         <a href="media.html">Media</a>
         <a href="market.html">Market</a>
       </div>
+
       <span id="nav-auth-slot" class="auth-slot"></span>
       <button id="install-btn" title="Install Uni𝕏">⬇</button>
     </div>
   </div>
 </nav>
 
+<!-- MOBILE BOTTOM NAVIGATION -->
 <nav class="bottom-tabbar">
-  <a href="index.html" class="tab-item"><span class="tab-icon">🏠</span><span class="tab-label">Home</span></a>
-  <a href="news.html" class="tab-item"><span class="tab-icon">📰</span><span class="tab-label">News</span></a>
-  <a href="events.html" class="tab-item"><span class="tab-icon">📅</span><span class="tab-label">Events</span></a>
-  <a href="media.html" class="tab-item"><span class="tab-icon">📸</span><span class="tab-label">Media</span></a>
-  <a href="market.html" class="tab-item"><span class="tab-icon">🛍️</span><span class="tab-label">Market</span></a>
+  <a href="index.html" class="tab-item">
+    <span class="tab-icon">🏠</span>
+    <span class="tab-label">Home</span>
+  </a>
+
+  <a href="news.html" class="tab-item">
+    <span class="tab-icon">📰</span>
+    <span class="tab-label">News</span>
+  </a>
+
+  <a href="events.html" class="tab-item">
+    <span class="tab-icon">📅</span>
+    <span class="tab-label">Events</span>
+  </a>
+
+  <a href="media.html" class="tab-item">
+    <span class="tab-icon">📸</span>
+    <span class="tab-label">Media</span>
+  </a>
+
+  <a href="market.html" class="tab-item">
+    <span class="tab-icon">🛍️</span>
+    <span class="tab-label">Market</span>
+  </a>
 </nav>
 
+<!-- PROFILE SECTION -->
 <main class="profile-wrap wrap">
-  <h1 style="font-size:1.6rem; margin-bottom:20px; text-align:center;">Your profile</h1>
 
+  <h1 style="font-size:1.6rem; margin-bottom:20px; text-align:center;">
+    Your profile
+  </h1>
+
+  <!-- AVATAR -->
   <div class="avatar-editor">
+
     <div class="avatar-preview" id="avatar-preview">?</div>
+
     <input type="file" id="avatar-input" accept="image/*">
+
     <div style="text-align:center;">
-      <span class="role-badge" id="role-badge" style="display:none;"></span>
+      <span
+        class="role-badge"
+        id="role-badge"
+        style="display:none;">
+      </span>
     </div>
+
   </div>
 
+  <!-- PROFILE FORM -->
   <form id="profile-form" class="panel">
+
     <div class="field">
       <label for="name">Full name</label>
       <input type="text" id="name" required>
     </div>
+
     <div class="field">
       <label for="dept">Department</label>
-      <input type="text" id="dept" placeholder="e.g. Computer Science">
+      <input
+        type="text"
+        id="dept"
+        placeholder="e.g. Computer Science">
     </div>
+
     <div class="field">
       <label for="bio">Bio</label>
-      <textarea id="bio" placeholder="A line about yourself..."></textarea>
+      <textarea
+        id="bio"
+        placeholder="A line about yourself...">
+      </textarea>
     </div>
+
     <div class="field">
       <label>Email</label>
-      <input type="text" id="email" disabled style="opacity:0.6;">
-      <div class="hint">Email can't be changed here.</div>
+      <input
+        type="text"
+        id="email"
+        disabled
+        style="opacity:0.6;">
+
+      <div class="hint">
+        Email can't be changed here.
+      </div>
     </div>
 
-    <div class="field error" id="profile-error" style="display:none;"></div>
-    <button type="submit" class="btn btn-primary btn-block" id="profile-submit">Save changes</button>
+    <div
+      class="field error"
+      id="profile-error"
+      style="display:none;">
+    </div>
+
+    <button
+      type="submit"
+      class="btn btn-primary btn-block"
+      id="profile-submit">
+      Save changes
+    </button>
+
   </form>
 
-  <a href="dashboard.html" class="btn btn-outline btn-block" style="margin-top:14px;">My listings</a>
-  <button class="btn btn-outline clay btn-block" id="logout-btn" style="margin-top:14px;">Log out</button>
+  <!-- ADMIN DASHBOARD BUTTON -->
+  <a
+    href="admin.html"
+    id="admin-dashboard-btn"
+    class="btn btn-primary btn-block"
+    style="margin-top:14px; display:none;">
+
+    Admin Dashboard
+  </a>
+
+  <!-- MY LISTINGS -->
+  <a
+    href="dashboard.html"
+    class="btn btn-outline btn-block"
+    style="margin-top:14px;">
+
+    My listings
+  </a>
+
+  <!-- LOGOUT -->
+  <button
+    class="btn btn-outline clay btn-block"
+    id="logout-btn"
+    style="margin-top:14px;">
+
+    Log out
+  </button>
+
 </main>
 
-<!-- <footer>
-  <div class="wrap">
-    <span>Uni𝕏 — built by a students, for students.</span>
-    <span>CRIFIX MEDIA</span>
-  </div>
-</footer> -->
-
+<!-- SCRIPTS -->
 <script type="module" src="js/supabase-config.js"></script>
 <script type="module" src="js/r2-config.js"></script>
 <script type="module" src="js/supabase.js"></script>
 <script type="module" src="js/nav.js"></script>
 <script type="module" src="js/notifications.js"></script>
+
 <script type="module">
-  import { compressImage } from './js/image-utils.js';
 
-  renderNav();
-  initTopNav();
+import { compressImage } from './js/image-utils.js';
 
-  let user = null;
-  let pendingAvatarFile = null;
+renderNav();
+initTopNav();
 
-  function renderAvatarPreview(u){
-    const el = document.getElementById('avatar-preview');
-    el.innerHTML = u.avatarUrl ? `<img src="${u.avatarUrl}" alt="">` : u.initials;
+let user = null;
+let pendingAvatarFile = null;
+
+// AVATAR PREVIEW
+function renderAvatarPreview(u) {
+
+  const el = document.getElementById('avatar-preview');
+
+  el.innerHTML = u.avatarUrl
+    ? `<img src="${u.avatarUrl}" alt="">`
+    : u.initials;
+}
+
+// AUTHENTICATION AND PROFILE INITIALIZATION
+SM.onAuthChange((u) => {
+
+  if (!u) {
+    SM.redirectToAuth();
+    return;
   }
 
-  SM.onAuthChange((u) => {
-    if (!u){ SM.redirectToAuth(); return; }
-    user = u;
-    document.getElementById('name').value = u.name;
-    document.getElementById('dept').value = u.dept || '';
-    document.getElementById('bio').value = u.bio || '';
-    document.getElementById('email').value = u.email;
-    renderAvatarPreview(u);
+  user = u;
 
-    const roleBadge = document.getElementById('role-badge');
-    if (u.role && u.role !== 'student'){
-      roleBadge.textContent = u.role;
-      roleBadge.style.display = 'inline-block';
-    }
-  });
+  // ADMIN DASHBOARD ACCESS BUTTON
+  const adminBtn = document.getElementById('admin-dashboard-btn');
 
-  document.getElementById('avatar-input').addEventListener('change', () => {
-    const file = document.getElementById('avatar-input').files[0];
-    if (!file) return;
-    pendingAvatarFile = file;
-    document.getElementById('avatar-preview').innerHTML = `<img src="${URL.createObjectURL(file)}" alt="">`;
-  });
+  if (u.role === 'admin') {
+    adminBtn.style.display = 'block';
+  } else {
+    adminBtn.style.display = 'none';
+  }
 
-  document.getElementById('profile-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (!user) return;
-    const errEl = document.getElementById('profile-error');
-    errEl.style.display = 'none';
-    const btn = document.getElementById('profile-submit');
-    btn.disabled = true;
+  // PROFILE INFORMATION
+  document.getElementById('name').value = u.name || '';
+  document.getElementById('dept').value = u.dept || '';
+  document.getElementById('bio').value = u.bio || '';
+  document.getElementById('email').value = u.email || '';
 
-    try{
-      let avatarFile = pendingAvatarFile;
-      if (avatarFile){
-        btn.textContent = 'Compressing photo…';
-        avatarFile = await compressImage(avatarFile, { maxDimension: 800 });
-      }
+  renderAvatarPreview(u);
 
-      btn.textContent = 'Saving…';
-      await SM.updateProfile({
-        name: document.getElementById('name').value.trim(),
-        dept: document.getElementById('dept').value.trim(),
-        bio: document.getElementById('bio').value.trim(),
-        avatarFile
+  // ROLE BADGE
+  const roleBadge = document.getElementById('role-badge');
+
+  if (u.role && u.role !== 'student') {
+    roleBadge.textContent = u.role;
+    roleBadge.style.display = 'inline-block';
+  } else {
+    roleBadge.style.display = 'none';
+  }
+
+});
+
+// AVATAR UPLOAD
+document.getElementById('avatar-input').addEventListener('change', () => {
+
+  const file = document.getElementById('avatar-input').files[0];
+
+  if (!file) return;
+
+  pendingAvatarFile = file;
+
+  document.getElementById('avatar-preview').innerHTML =
+    `<img src="${URL.createObjectURL(file)}" alt="">`;
+
+});
+
+// SAVE PROFILE
+document.getElementById('profile-form').addEventListener('submit', async (e) => {
+
+  e.preventDefault();
+
+  if (!user) return;
+
+  const errEl = document.getElementById('profile-error');
+
+  errEl.style.display = 'none';
+
+  const btn = document.getElementById('profile-submit');
+
+  btn.disabled = true;
+
+  try {
+
+    let avatarFile = pendingAvatarFile;
+
+    if (avatarFile) {
+
+      btn.textContent = 'Compressing photo…';
+
+      avatarFile = await compressImage(avatarFile, {
+        maxDimension: 800
       });
 
-      pendingAvatarFile = null;
-      SM.toast('Profile updated');
-      btn.disabled = false; btn.textContent = 'Save changes';
-    }catch(err){
-      errEl.textContent = err.message || 'Could not save changes — please try again.';
-      errEl.style.display = 'block';
-      btn.disabled = false; btn.textContent = 'Save changes';
     }
-  });
 
-  document.getElementById('logout-btn').addEventListener('click', async () => {
-    if (confirm('Log out of Uni𝕏?')){
-      await SM.logOut();
-      window.location.href = 'index.html';
-    }
-  });
+    btn.textContent = 'Saving…';
+
+    await SM.updateProfile({
+
+      name: document.getElementById('name').value.trim(),
+
+      dept: document.getElementById('dept').value.trim(),
+
+      bio: document.getElementById('bio').value.trim(),
+
+      avatarFile
+
+    });
+
+    pendingAvatarFile = null;
+
+    SM.toast('Profile updated');
+
+    btn.disabled = false;
+    btn.textContent = 'Save changes';
+
+  } catch (err) {
+
+    errEl.textContent =
+      err.message || 'Could not save changes — please try again.';
+
+    errEl.style.display = 'block';
+
+    btn.disabled = false;
+    btn.textContent = 'Save changes';
+
+  }
+
+});
+
+// LOGOUT
+document.getElementById('logout-btn').addEventListener('click', async () => {
+
+  if (confirm('Log out of Uni𝕏?')) {
+
+    await SM.logOut();
+
+    window.location.href = 'index.html';
+
+  }
+
+});
+
 </script>
+<script src="js/theme.js"></script>
 <script src="js/pwa.js"></script>
+
 </body>
 </html>
+
+

@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Uni𝕏 · Admin</title>
+    <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#0F3D26" />
+    <link rel="stylesheet" href="css/admin.css" />
+    <script src="js/theme.js"></script>
+  </head>
+  <body>
+    <div id="app">
+      <div class="gate glass"><div class="skel"></div></div>
+    </div>
+    <script type="module" src="js/supabase-config.js"></script>
+    <script type="module" src="js/supabase.js"></script>
+    <script type="module">
+      const $ = (s, r = document) => r.querySelector(s);
+      const esc = (v) =>
+        String(v ?? "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      const VIEWS = [
+        ["overview", "◐", "Overview"],
+        ["users", "👥", "Users"],
+        ["listings", "🛍️", "Listings"],
+        ["posts", "📰", "Posts"],
+      ];
+      let me = null,
+        D = null,
+        started = false;
+
+      SM.onAuthChange((user) => {
+        me = user;
+        if (!user)
+          return gate(
+            "Log in to continue",
+            "The admin dashboard is for Uni𝕏 admins.",
+            '<a class="btn leaf" href="auth.html">Log in</a>',
+          );
+        if (user.role !== "admin")
+          return gate(
+            "Admins only",
+            "Your account doesn’t have admin access.",
+            '<a class="btn" href="index.html">Back to Uni𝕏</a>',
+          );
+        if (!started) {
+          started = true;
+          shell();
+          load();
+        }
+      });
+      function gate(t, p, a) {
+        started = false;
+        $("#app").innerHTML =
+          `<div class="gate glass"><h2>${t}</h2><p class="lbl">${p}</p>${a}</div>`;
+      }
+
+      function view() {
+        const h = location.hash.slice(1);
+        return VIEWS.some((v) => v[0] === h) ? h : "overview";
+      }
+      function shell() {
+        const nav = (cls) =>
+          VIEWS.map(([id, ic, name]) =>
+            cls === "dock"
+              ? `<a href="#${id}" data-v="${id}"><span>${ic}</span>${name}</a>`
+              : `<a class="nav-i" href="#${id}" data-v="${id}">${ic} ${name}<b class="n" id="n-${id}" hidden></b></a>`,
+          ).join("");
+        $("#app").innerHTML = `
+  <div class="shell">
+    <aside class="rail"><img src="assets/logo.svg" alt="Uni𝕏"><a href="index.html" title="Back to site">🏠</a><i class="grow"></i><button id="theme-fallback" title="Theme">◐</button></aside>
+    <aside class="side glass">
+      <div class="who"><span class="dot-avatar">${esc(me.initials)}</span><div><b>${esc(me.name)}</b><small>Admin · Uni𝕏</small></div></div>
+      <h4>WORKSPACE</h4>${nav()}
+      <h4>SHORTCUTS</h4><a class="nav-i" href="compose.html">✍️ Create a post</a><a class="nav-i" href="market.html">🏪 Open market</a>
+    </aside>
+    <main id="main"></main>
+  </div>
+  <nav class="dock">${nav("dock")}</nav>`;
+        $("#theme-fallback").onclick = () => {
+          const r = document.documentElement,
+            n = r.dataset.theme === "dark" ? "light" : "dark";
+          r.dataset.theme = n;
+          try {
+            localStorage.setItem("unix-theme", n);
+          } catch (e) {}
+        };
+        addEventListener("hashchange", paint);
+      }
+
+      async function load() {
+        $("#main").innerHTML =
+          '<div class="grid"><div class="skel c12"></div><div class="skel c8"></div><div class="skel c4"></div></div>';
+        try {
+          const [overview, users, listings, posts, activity] =
+            await Promise.all([
+              SM.adminGetOverview(),
+              SM.adminGetUsers(),
+              SM.adminGetListings(),
+              SM.adminGetPosts(),
+              SM.adminGetRecentActivity(),
+            ]);
+          D = {
+            overview,
+            users,
+            listings,
+            posts,
+            activity,
+            names: Object.fromEntries(users.map((u) => [u.id, u.name])),
+          };
+          paint();
+        } catch (e) {
+          $("#main").innerHTML =
+            `<div class="glass card empty">Couldn’t load data.<br><small>${esc(e.message || e)}</small></div>`;
+        }
+      }
+
+      function paint() {
+        if (!D) return;
+        const v = view();
+        document
+          .querySelectorAll("[data-v]")
+          .forEach((a) => a.classList.toggle("on", a.dataset.v === v));
+        [
+          ["users", D.overview.users],
+          ["listings", D.overview.listings],
+          ["posts", D.overview.posts],
+        ].forEach(([k, n]) => {
+          const b = $("#n-" + k);
+          if (b) {
+            b.hidden = false;
+            b.textContent = n;
+          }
+        });
+        $("#main").innerHTML = { overview, users, listings, posts }[v]();
+        wire();
+      }
+
+      const head = (t, sub, extra = "") =>
+        `<div class="head"><div><h1>${t}</h1><p>${sub}</p></div>${extra}</div>`;
+      const today = new Date().toLocaleDateString("en-GB", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+      });
+
+      function overview() {
+        const days = [...Array(14)].map((_, i) => {
+          const d = new Date();
+          d.setHours(0, 0, 0, 0);
+          d.setDate(d.getDate() - (13 - i));
+          return d;
+        });
+        const counts = days.map(
+          (d) =>
+            D.users.filter((u) => {
+              const c = new Date(u.created_at);
+              return c >= d && c < new Date(d.getTime() + 864e5);
+            }).length,
+        );
+        const max = Math.min(Math.max(...counts, 1), 14);
+        const dots = counts
+          .map(
+            (n, i) =>
+              `<div class="col ${i === 13 ? "today" : ""}">${[...Array(Math.min(n, max))].map((_, k) => `<i style="animation-delay:${i * 30 + k * 40}ms"></i>`).join("")}<span>${days[i].getDate()}</span></div>`,
+          )
+          .join("");
+        const week = counts.slice(7).reduce((a, b) => a + b, 0);
+        const o = D.overview;
+        const stat = (ic, n, l) =>
+          `<div class="glass card stat c3"><span class="ic">${ic}</span><b>${n}</b><span class="lbl">${l}</span></div>`;
+        return (
+          head(
+            "Overview",
+            today,
+            '<a class="btn leaf" href="compose.html">+ New post</a>',
+          ) +
+          `
+  <div class="grid">
+    <section class="glass card c12"><div class="hero">
+      <div><div class="big">${o.users}</div><div class="lbl">students on Uni𝕏<br><b>${week}</b> joined in the last 7 days</div></div>
+      <div><h3>New sign-ups · last 14 days</h3><div class="dots">${dots}</div></div>
+    </div></section>
+    ${stat("🛍️", o.listings, "Market listings")}${stat("📰", o.posts, "Posts &amp; events")}${stat("🙋", o.rsvps, "Event RSVPs")}${stat("🛡️", D.users.filter((u) => u.role !== "student").length, "Staff &amp; admins")}
+    <section class="glass card c8"><h3>Recent activity</h3><div class="feed">${D.activity.map((a) => `<div><span class="pill ${a.kind.startsWith("User") ? "gold" : ""}">${esc(a.kind)}</span><span class="tt" style="flex:1">${esc(a.label)}</span><span class="lbl">${SM.timeAgo(a.created_at)}</span></div>`).join("") || '<div class="empty">Nothing yet.</div>'}</div></section>
+    <section class="glass card c4"><h3>Needs a look</h3><div class="feed">${D.users
+      .filter((u) => u.banned)
+      .slice(0, 3)
+      .map(
+        (u) =>
+          `<div><span class="pill red">banned</span><span class="tt">${esc(u.name)}</span></div>`,
+      )
+      .join("")}${D.listings
+      .filter((l) => l.status === "sold")
+      .slice(0, 3)
+      .map(
+        (l) =>
+          `<div><span class="pill red">sold</span><span class="tt">${esc(l.title)}</span></div>`,
+      )
+      .join("")}${
+      D.posts
+        .filter((p) => p.pinned)
+        .slice(0, 3)
+        .map(
+          (p) =>
+            `<div><span class="pill gold">pinned</span><span class="tt">${esc(p.title)}</span></div>`,
+        )
+        .join("") || ""
+    }</div><p class="lbl">Banned accounts, sold listings and pinned posts show up here.</p></section>
+  </div>`
+        );
+      }
+      const search = (ph) =>
+        `<div class="tools"><input id="q" type="search" placeholder="${ph}" autocomplete="off"></div>`;
+      const table = (cols, rows) =>
+        `<section class="glass card"><div class="wrap-x"><table class="tbl"><thead><tr>${cols.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody id="rows">${rows || `<tr><td colspan="9" class="empty">Nothing here yet.</td></tr>`}</tbody></table></div></section>`;
+      const row = (cells, key) =>
+        `<tr data-k="${esc(key.toLowerCase())}">${cells.map((c) => `<td>${c}</td>`).join("")}</tr>`;
+
+      const ROLES = ["student", "vendor", "staff", "admin"];
+      function users() {
+        const rows = D.users
+          .map((u) => {
+            const self = u.id === me.id,
+              ban = !!u.banned;
+            return `<tr class="${ban ? "banned" : ""}" data-k="${esc((u.name + " " + u.email + " " + (u.dept || "")).toLowerCase())}" data-role="${esc(u.role)}" data-b="${ban ? 1 : 0}">
+      <td><div class="tt">${esc(u.name)}${self ? ' <span class="pill gold">you</span>' : ""}</div></td>
+      <td>${esc(u.email)}</td><td>${esc(u.dept || "—")}</td>
+      <td><select class="sel" data-role-for="${u.id}" ${self ? "disabled" : ""} aria-label="Role for ${esc(u.name)}">${ROLES.map((r) => `<option ${r === u.role ? "selected" : ""}>${r}</option>`).join("")}</select></td>
+      <td>${ban ? `<span class="pill red" title="${esc(u.ban_reason || "No reason given")}">banned</span>` : '<span class="pill">active</span>'}</td>
+      <td>${SM.timeAgo(u.created_at)}</td>
+      <td>${self ? "" : `<button class="${ban ? "ok" : "x"}" data-ban="${u.id}" data-state="${ban ? 1 : 0}">${ban ? "Unban" : "Ban"}</button>`}</td></tr>`;
+          })
+          .join("");
+        const nb = D.users.filter((u) => u.banned).length;
+        return (
+          head("Users", `${D.users.length} accounts · ${nb} banned`) +
+          `<div class="tools"><input id="q" type="search" placeholder="Search name, email or department" autocomplete="off"><select class="sel" id="f"><option value="">All accounts</option>${ROLES.map((r) => `<option value="${r}">${r}s</option>`).join("")}<option value="banned">Banned</option></select></div>` +
+          table(
+            ["Name", "Email", "Department", "Role", "Status", "Joined", ""],
+            rows,
+          )
+        );
+      }
+      function listings() {
+        return (
+          head("Listings", `${D.listings.length} on the market`) +
+          search("Search title, category or seller") +
+          table(
+            ["Item", "Category", "Price", "Seller", "Status", "Posted", ""],
+            D.listings
+              .map((l) =>
+                row(
+                  [
+                    `<div class="tt">${esc(l.title)}</div>`,
+                    esc(l.category),
+                    `<span class="mono">${SM.money(l.price)}</span>`,
+                    esc(D.names[l.seller_id] || "—"),
+                    `<span class="pill ${l.status === "sold" ? "red" : ""}">${esc(l.status)}</span>`,
+                    SM.timeAgo(l.created_at),
+                    `<button class="x" data-del="listing" data-id="${l.id}">Delete</button>`,
+                  ],
+                  l.title + l.category + (D.names[l.seller_id] || ""),
+                ),
+              )
+              .join(""),
+          )
+        );
+      }
+      function posts() {
+        return (
+          head(
+            "Posts",
+            `${D.posts.length} news, announcements, events and media`,
+          ) +
+          search("Search title or type") +
+          table(
+            ["Title", "Type", "Author", "Posted", ""],
+            D.posts
+              .map((p) =>
+                row(
+                  [
+                    `<div class="tt">${p.pinned ? "📌 " : ""}${esc(p.title)}</div>`,
+                    `<span class="pill">${esc(p.type)}</span>`,
+                    esc(D.names[p.author_id] || "—"),
+                    SM.timeAgo(p.created_at),
+                    `<button class="x" data-del="post" data-id="${p.id}">Delete</button>`,
+                  ],
+                  p.title + p.type,
+                ),
+              )
+              .join(""),
+          )
+        );
+      }
+
+      function wire() {
+        const q = $("#q"),
+          f = $("#f");
+        const apply = () => {
+          const t = q ? q.value.toLowerCase().trim() : "",
+            v = f ? f.value : "";
+          document.querySelectorAll("#rows tr[data-k]").forEach((r) => {
+            const roleOk =
+              !v ||
+              (v === "banned" ? r.dataset.b === "1" : r.dataset.role === v);
+            r.hidden = !(r.dataset.k.includes(t) && roleOk);
+          });
+        };
+        if (q) q.oninput = apply;
+        if (f) f.onchange = apply;
+
+        document.querySelectorAll("[data-role-for]").forEach(
+          (s) =>
+            (s.onchange = async () => {
+              const u = D.users.find((x) => x.id === s.dataset.roleFor),
+                to = s.value;
+              const warn =
+                to === "admin" ? " They will get FULL admin access." : "";
+              if (
+                !confirm(`Change ${u.name} from ${u.role} to ${to}?${warn}`)
+              ) {
+                s.value = u.role;
+                return;
+              }
+              s.disabled = true;
+              try {
+                await SM.adminSetRole(u.id, to);
+                u.role = to;
+                SM.toast(`${u.name} is now ${to}`);
+                paint();
+              } catch (e) {
+                s.value = u.role;
+                s.disabled = false;
+                SM.toast(e.message || "Could not change role", true);
+              }
+            }),
+        );
+
+        document.querySelectorAll("button[data-ban]").forEach(
+          (b) =>
+            (b.onclick = async () => {
+              const u = D.users.find((x) => x.id === b.dataset.ban),
+                unban = b.dataset.state === "1";
+              let reason = "";
+              if (unban) {
+                if (!confirm(`Restore access for ${u.name}?`)) return;
+              } else {
+                reason = prompt(
+                  `Ban ${u.name}? They'll be signed out and unable to post or message.\nOptional reason (only admins see it):`,
+                );
+                if (reason === null) return;
+              }
+              b.disabled = true;
+              try {
+                await SM.adminSetBanned(u.id, !unban, reason);
+                u.banned = !unban;
+                u.ban_reason = unban ? null : reason.trim() || null;
+                SM.toast(
+                  unban
+                    ? `${u.name} can use Uni𝕏 again`
+                    : `${u.name} has been banned`,
+                );
+                paint();
+              } catch (e) {
+                b.disabled = false;
+                SM.toast(e.message || "Could not update account", true);
+              }
+            }),
+        );
+
+        document.querySelectorAll("[data-del]").forEach(
+          (b) =>
+            (b.onclick = async () => {
+              const kind = b.dataset.del;
+              if (!confirm(`Delete this ${kind}? This can’t be undone.`))
+                return;
+              b.disabled = true;
+              try {
+                await (kind === "listing"
+                  ? SM.deleteListing(b.dataset.id)
+                  : SM.deletePost(b.dataset.id));
+                SM.toast(`${kind[0].toUpperCase() + kind.slice(1)} deleted`);
+                await load();
+              } catch (e) {
+                b.disabled = false;
+                SM.toast(
+                  e.message || "Could not delete (check admin permissions)",
+                  true,
+                );
+              }
+            }),
+        );
+      }
+    </script>
+    <script src="js/pwa.js"></script>
+  </body>
+</html>

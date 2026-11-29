@@ -520,6 +520,68 @@ async function toggleRsvp(postId, userId, goingNow){
   }
 }
 
+
+/* ---------------- admin dashboard (read-only data helpers) ---------------- */
+async function adminGetOverview(){
+  const tables = ['profiles', 'listings', 'posts', 'event_rsvps'];
+  const results = await Promise.all(tables.map(table =>
+    supabase.from(table).select('*', { count: 'exact', head: true })
+  ));
+  const failed = results.find(result => result.error);
+  if (failed) throw failed.error;
+  return {
+    users: results[0].count || 0,
+    listings: results[1].count || 0,
+    posts: results[2].count || 0,
+    rsvps: results[3].count || 0
+  };
+}
+
+async function adminGetUsers(){
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('id, name, email, dept, role, created_at')
+    .order('created_at', { ascending: false })
+    .limit(500);
+  if (error) throw error;
+  return data || [];
+}
+
+async function adminGetListings(){
+  const { data, error } = await supabase
+    .from('listings')
+    .select('id, title, category, price, status, seller_id, created_at')
+    .order('created_at', { ascending: false })
+    .limit(300);
+  if (error) throw error;
+  return data || [];
+}
+
+async function adminGetPosts(){
+  const { data, error } = await supabase
+    .from('posts')
+    .select('id, type, title, pinned, event_date, event_location, author_id, created_at')
+    .order('created_at', { ascending: false })
+    .limit(300);
+  if (error) throw error;
+  return data || [];
+}
+
+async function adminGetRecentActivity(){
+  const [users, listings, posts] = await Promise.all([
+    supabase.from('profiles').select('id, name, role, created_at').order('created_at', { ascending: false }).limit(5),
+    supabase.from('listings').select('id, title, created_at').order('created_at', { ascending: false }).limit(5),
+    supabase.from('posts').select('id, type, title, created_at').order('created_at', { ascending: false }).limit(5)
+  ]);
+  const failed = [users, listings, posts].find(result => result.error);
+  if (failed) throw failed.error;
+  return [
+    ...(users.data || []).map(row => ({ kind: 'User joined', label: row.name || 'New user', created_at: row.created_at })),
+    ...(listings.data || []).map(row => ({ kind: 'New listing', label: row.title, created_at: row.created_at })),
+    ...(posts.data || []).map(row => ({ kind: `New ${row.type}`, label: row.title, created_at: row.created_at }))
+  ].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 8);
+}
+
 /* ---------------- display helpers ---------------- */
 function money(n){ return '₦' + Number(n).toLocaleString('en-NG'); }
 function timeAgo(ts){
@@ -552,7 +614,8 @@ const SM = {
   getUser,
   listenThreads, getOrCreateThread, getThread, listenMessages, sendMessage, listenTyping,
   listenPosts, watchNewPosts, listenUpcomingEvents, getPost, addPost, deletePost, toggleRsvp, getRsvpInfo,
-  money, timeAgo, toast, redirectToAuth
+  money, timeAgo, toast, redirectToAuth,
+  adminGetOverview, adminGetUsers, adminGetListings, adminGetPosts, adminGetRecentActivity
 };
 
 window.SM = SM;

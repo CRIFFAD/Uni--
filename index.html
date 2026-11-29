@@ -14,7 +14,8 @@
 <meta name="apple-mobile-web-app-title" content="Uni𝕏">
 <link rel="stylesheet" href="css/style.css">
 
-<style>
+
+<!-- <style>
   /* ============================================================
      Splash / loading animation — scoped to this page only, so it
      doesn't touch the shared stylesheet. Sits over everything
@@ -81,18 +82,19 @@
   .brand img.unix-mark{
     height:32px; width:32px; border-radius:22%; background:none; padding:0; flex-shrink:0;
   }
-</style>
+</style> -->
+<script src="js/splash.js"></script>
 </head>
 <body>
 
-<div id="splash-screen">
+<!-- <div id="splash-screen">
   <div class="splash-inner">
     <div class="splash-logo-wrap"><img src="assets/logo.svg" alt="Uni𝕏"></div>
     <div class="splash-name">Uni<span class="x-accent">𝕏</span></div>
     <div class="splash-tagline">Your campus, in one place</div>
     <div class="splash-bar"><div class="splash-bar-fill"></div></div>
   </div>
-</div>
+</div> -->
 
 <nav class="topnav">
   <div class="wrap">
@@ -100,7 +102,7 @@
     <div class="nav-right">
       <div class="navlinks">
         <a href="index.html" class="active">Home</a>
-        <a href="news.html">News</a>
+        <a href="news.html" >News</a>
         <a href="events.html">Events</a>
         <a href="media.html">Media</a>
         <a href="market.html">Market</a>
@@ -112,7 +114,7 @@
 </nav>
 
 <nav class="bottom-tabbar">
-  <a href="index.html" class="tab-item active"><span class="tab-icon">🏠</span><span class="tab-label">Home</span></a>
+  <a href="index.html" class="tab-item"><span class="tab-icon">🏠</span><span class="tab-label">Home</span></a>
   <a href="news.html" class="tab-item"><span class="tab-icon">📰</span><span class="tab-label">News</span></a>
   <a href="events.html" class="tab-item"><span class="tab-icon">📅</span><span class="tab-label">Events</span></a>
   <a href="media.html" class="tab-item"><span class="tab-icon">📸</span><span class="tab-label">Media</span></a>
@@ -121,24 +123,24 @@
 
 <header class="masthead home-hero">
   <div class="wrap">
-    <div class="eyebrow">Summit University · Student Hub</div>
+    <div class="eyebrow">· Student Hub</div>
     <h1>Everything happening on campus, in one place.</h1>
     <p>News, announcements, events, campus media, and the student marketplace for Summit University students.</p>
   </div>
-  <div class="update-banner">
+  <!-- <div class="update-banner">
     <span class="update-dot"></span>
     <span>Update coming soon...</span>
-</div>
+</div> -->
 </header>
 
 <!-- Image Popup -->
-<div id="imagePopup" class="popup">
+<!-- <div id="imagePopup" class="popup">
     <div class="popup-content">
         <button id="closePopup" class="close-btn">&times;</button>
 
         <img src="./assets/popup update.png" alt="Promotion">
     </div>
-</div>
+</div> -->
 
 <main>
   <div class="hub-section">
@@ -204,6 +206,7 @@
 <script type="module" src="js/supabase.js"></script>
 <script type="module" src="js/nav.js"></script>
 <script type="module" src="js/notifications.js"></script>
+<script type="module" src="js/theme.js"></script>
 <script type="module">
   renderNav();
   initTopNav();
@@ -356,7 +359,29 @@
   } else {
     window.addEventListener('load', dismissSplash);
   }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const currentPage =
+        window.location.pathname.split("/").pop() || "index.html";
+
+    const allNavLinks = document.querySelectorAll(
+        ".topnav .navlinks a, .bottom-tabbar .tab-item"
+    );
+
+    allNavLinks.forEach(link => {
+        const linkPage = link.getAttribute("href")
+            .split("/")
+            .pop()
+            .split("?")[0]
+            .split("#")[0];
+
+        link.classList.toggle("active", linkPage === currentPage);
+    });
+});
 </script>
+<script src="js/theme.js"></script>
+<script src="js/reader.js"></script>
 <script src="js/pwa.js"></script>
 </body>
 </html>
+
